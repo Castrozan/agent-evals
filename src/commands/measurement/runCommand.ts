@@ -95,7 +95,7 @@ export async function performRun(context: ProjectContext, options: RunOptions): 
     }),
   );
   const { cases, selection } = selectRunCases(context, options, profileBaseline);
-  const workingTree = await prepareWorkingTree(context.root, options.revisao);
+  const workingTree = await prepareWorkingTree(context.root, options.revisao, config.submodulePaths);
   try {
     if (options.revisao === undefined)
       write(`árvore de trabalho isolada com ${workingTree.overlaidPaths.length} caminhos carregados`);

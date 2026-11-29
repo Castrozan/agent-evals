@@ -3,6 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
+import { materializeRepository } from "../staging/workspace/repositoryMaterializer.js";
 
 const execFileAsync = promisify(execFile);
 
@@ -69,7 +70,32 @@ async function overlay(root: string, directory: string, changes: StatusChange[])
   return overlaid;
 }
 
-export async function prepareWorkingTree(root: string, revision?: string): Promise<PreparedWorkingTree> {
+async function exportPinnedSubmodule(root: string, directory: string, submodulePath: string): Promise<void> {
+  const entry = await git(directory, [
+    "--literal-pathspecs",
+    "ls-tree",
+    "--format=%(objectmode) %(objectname)",
+    "HEAD",
+    "--",
+    submodulePath,
+  ]);
+  const [mode, revision] = entry.trim().split(" ");
+  if (mode === "040000") return;
+  if (mode !== "160000" || !revision) {
+    throw new Error(`O caminho ${submodulePath} não é um submódulo na revisão avaliada.`);
+  }
+  await materializeRepository(
+    path.join(directory, submodulePath),
+    { revision, exclude: [] },
+    path.join(root, submodulePath),
+  );
+}
+
+export async function prepareWorkingTree(
+  root: string,
+  revision?: string,
+  selectedSubmodulePaths: string[] = [],
+): Promise<PreparedWorkingTree> {
   const directory = await mkdtemp(path.join(os.tmpdir(), "agent-evals-tree-"));
   try {
     await git(root, ["worktree", "add", "--detach", directory, revision ?? "HEAD"]);
@@ -83,6 +109,7 @@ export async function prepareWorkingTree(root: string, revision?: string): Promi
     await git(root, ["worktree", "prune"]).catch(() => undefined);
   };
   try {
+    for (const submodulePath of selectedSubmodulePaths) await exportPinnedSubmodule(root, directory, submodulePath);
     const overlaidPaths = revision === undefined ? await overlay(root, directory, await statusChanges(root)) : [];
     const commit = (await git(directory, ["rev-parse", "HEAD"])).trim();
     return { directory, overlaidPaths, commit, dispose };

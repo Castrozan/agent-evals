@@ -47,6 +47,7 @@ export interface ProjectConfig {
   thresholds: Thresholds;
   parallelism: number;
   timeoutSeconds: number;
+  submodulePaths: string[];
   testSuite?: TestSuiteDeclaration;
   variants: Record<string, VariantDeclaration>;
   snapshot?: { url: string };
