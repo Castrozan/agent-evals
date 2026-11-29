@@ -132,6 +132,7 @@ export const projectConfigSchema = z
       }),
     parallelism: positiveInteger.default(4),
     timeoutSeconds: positiveInteger.default(180),
+    submodulePaths: z.array(nonEmptyText).default([]),
     testSuite: testSuite.optional(),
     variants: z
       .record(z.string(), variant)
@@ -187,6 +188,7 @@ export function toProjectConfig(
     thresholds: parsed.thresholds,
     parallelism: parsed.parallelism,
     timeoutSeconds: parsed.timeoutSeconds,
+    submodulePaths: parsed.submodulePaths,
     testSuite: parsed.testSuite,
     variants: parsed.variants,
     snapshot: parsed.snapshot,

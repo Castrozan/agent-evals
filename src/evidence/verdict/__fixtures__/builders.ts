@@ -5,6 +5,7 @@ import type { CaseRunResult, RunRecord, SampleResult } from "../../../domain/res
 
 export function makeConfig(overrides: Partial<ProjectConfig> = {}): ProjectConfig {
   return {
+    submodulePaths: [],
     root: "/repo",
     project: "demo",
     casePatterns: { any: [], byKind: {} },

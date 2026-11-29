@@ -57,6 +57,35 @@ describe("prepareWorkingTree", () => {
     expect(existsSync(tree.directory)).toBe(false);
     expect(git(root, "worktree", "list").split("\n")).toHaveLength(1);
   });
+
+  it("exports only selected submodules at their pinned commits", async () => {
+    const inner = createSourceRepository({ "skill/SKILL.md": "pinned" });
+    const root = createSourceRepository({ "root.txt": "root" });
+    cleanups.push(async () => {
+      rmSync(root, { recursive: true, force: true });
+      rmSync(inner, { recursive: true, force: true });
+    });
+    for (const relativePath of ["public-module", "private-module"]) {
+      git(root, "-c", "protocol.file.allow=always", "submodule", "add", "--quiet", inner, relativePath);
+    }
+    git(root, "commit", "--quiet", "-m", "submodules");
+    const revision = git(root, "rev-parse", "HEAD");
+    const publicModule = path.join(root, "public-module");
+    writeTree(publicModule, { "skill/SKILL.md": "current", "extra.txt": "current" });
+    git(publicModule, "add", "--all");
+    git(publicModule, "commit", "--quiet", "-m", "current");
+    git(root, "add", "public-module");
+    git(root, "commit", "--quiet", "-m", "advance submodule");
+    writeTree(publicModule, { "skill/SKILL.md": "dirty" });
+
+    const tree = await prepareWorkingTree(root, revision, ["public-module"]);
+    cleanups.push(tree.dispose);
+    expect(readFileSync(path.join(tree.directory, "public-module", "skill", "SKILL.md"), "utf8")).toBe("pinned");
+    expect(existsSync(path.join(tree.directory, "public-module", "extra.txt"))).toBe(false);
+    expect(existsSync(path.join(tree.directory, "public-module", ".git"))).toBe(false);
+    expect(existsSync(path.join(tree.directory, "private-module", "skill"))).toBe(false);
+    expect(readFileSync(path.join(publicModule, "skill", "SKILL.md"), "utf8")).toBe("dirty");
+  });
 });
 
 describe("detectLeakedSkills", () => {

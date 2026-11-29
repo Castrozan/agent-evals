@@ -70,6 +70,7 @@ export const projectConfigKeys: KeySchema = {
   ),
   parallelism: keyRule("paralelismo", "parallelism"),
   timeoutSeconds: keyRule("tempo_limite_segundos", "timeout_seconds"),
+  submodulePaths: keyRule("submodulos", "submodules"),
   testSuite: keyRule(
     "suite_de_testes",
     "test_suite",

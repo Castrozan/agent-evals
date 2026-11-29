@@ -37,6 +37,7 @@ describe("loadProjectConfig", () => {
     expect(config.thresholds.minimumRepetitions).toBe(2);
     expect(config.parallelism).toBe(4);
     expect(config.timeoutSeconds).toBe(180);
+    expect(config.submodulePaths).toEqual([]);
   });
 
   it("accepts Portuguese keys and English aliases interchangeably", () => {
@@ -50,6 +51,7 @@ esforco_padrao: high
 sujeito: {cliente: codex, ambiente: {HOME: "{sessao}"}, ambiente_removido: [SESSION_MARKER]}
 execucoes: {ponta-a-ponta: 3, unidade: 2}
 limites: {piso_geral: 0.5}
+submodulos: [public-module]
 suite_de_testes: {comando: npm test, contagem: "(?<passou>\\\\d+) ok"}
 variantes:
   extra-tools: {ambiente: {A: b}, plugins: [{nome: x}]}
@@ -67,6 +69,7 @@ variantes:
     });
     expect(portuguese.repetitionsByLevel).toEqual({ unit: 2, integration: 1, "end-to-end": 3 });
     expect(portuguese.thresholds.overallFloor).toBe(0.5);
+    expect(portuguese.submodulePaths).toEqual(["public-module"]);
     expect(portuguese.testSuite?.command).toBe("npm test");
     expect(portuguese.variants["extra-tools"]?.plugins[0]?.name).toBe("x");
 
@@ -78,6 +81,7 @@ default_effort: high
 subject: {client: codex, environment: {HOME: "{sessao}"}, removed_environment: [SESSION_MARKER]}
 repetitions: {end-to-end: 3, unit: 2}
 thresholds: {overall_floor: 0.5}
+submodules: [public-module]
 test_suite: {command: npm test, count: "(?<passed>\\\\d+) ok"}
 variants:
   extra-tools: {environment: {A: b}, plugins: [{name: x}]}
