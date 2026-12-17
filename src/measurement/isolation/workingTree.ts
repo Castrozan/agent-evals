@@ -98,7 +98,7 @@ export async function prepareWorkingTree(
 ): Promise<PreparedWorkingTree> {
   const directory = await mkdtemp(path.join(os.tmpdir(), "agent-evals-tree-"));
   try {
-    await git(root, ["worktree", "add", "--detach", directory, revision ?? "HEAD"]);
+    await git(root, ["-c", "core.hooksPath=/dev/null", "worktree", "add", "--detach", directory, revision ?? "HEAD"]);
   } catch (error) {
     await rm(directory, { recursive: true, force: true });
     throw error;

@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -43,6 +44,16 @@ describe("prepareWorkingTree", () => {
     expect(readFileSync(path.join(tree.directory, "a.txt"), "utf8")).toBe("um");
     expect(tree.overlaidPaths).toEqual([]);
     expect(tree.commit).toBe(first);
+  });
+
+  it("builds the tree even when the repository's checkout hooks reject new worktrees", async () => {
+    const root = createSourceRepository({ "a.txt": "a" });
+    const rejectingHooks = mkdtempSync(path.join(os.tmpdir(), "rejecting-hooks-"));
+    writeFileSync(path.join(rejectingHooks, "post-checkout"), "#!/bin/sh\nexit 1\n", { mode: 0o755 });
+    execFileSync("git", ["config", "core.hooksPath", rejectingHooks], { cwd: root });
+    const tree = await prepareWorkingTree(root);
+    cleanups.push(tree.dispose);
+    expect(readFileSync(path.join(tree.directory, "a.txt"), "utf8")).toBe("a");
   });
 
   it("excludes submodules from the overlay and removes the worktree on dispose", async () => {
