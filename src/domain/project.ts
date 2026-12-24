@@ -28,6 +28,12 @@ export interface CasePatterns {
   byKind: Partial<Record<EnvironmentKind, string[]>>;
 }
 
+export interface JudgeTriage {
+  model: string;
+  certainty: number;
+  keyFile: string;
+}
+
 export interface ProjectConfig {
   root: string;
   configPath?: string;
@@ -40,7 +46,7 @@ export interface ProjectConfig {
   defaultModel: ClientScopedValue;
   defaultEffort: ClientScopedValue;
   subject: { canonicalClient: ClientName; environment: Record<string, string>; removedEnvironment: string[] };
-  judge: { client: ClientName; model?: string; effort?: string; calibrationPath: string };
+  judge: { client: ClientName; model?: string; effort?: string; calibrationPath: string; triage?: JudgeTriage };
   discovery: { instructions: string[]; ignore: string[] };
   validateInstructionFormat: boolean;
   repetitionsByLevel: Record<CaseLevel, number>;

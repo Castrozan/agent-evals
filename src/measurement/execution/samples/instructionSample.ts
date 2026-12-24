@@ -7,6 +7,7 @@ import { caseKey } from "../../../domain/cases.js";
 import type { StagedSession, SubjectInvocation } from "../../../domain/ports.js";
 import type { AssertionOutcome, InstrumentFailure, SampleResult, SessionTranscript } from "../../../domain/results.js";
 import { createGrader, type Grader } from "../../judge/grade.js";
+import { withQuickPass } from "../../judge/quickPass.js";
 import { judgeOnCommand } from "../../judge/judgeOnCommand.js";
 import { buildUnitSystemPrompt } from "./instructionSurface.js";
 import {
@@ -59,13 +60,14 @@ export function buildInvocation(
 
 function createJudgeGrader(evalCase: InstructionCase, runtime: SampleRuntime): Grader {
   const { judge, subject } = runtime.profile;
-  return createGrader({
+  const thorough = createGrader({
     client: runtime.clients(judge.client),
     model: judge.model ?? subject.model,
     effort: judge.effort,
     timeoutMs: timeoutMillisecondsOf(evalCase, runtime),
     removedEnvironment: runtime.config.subject.removedEnvironment,
   });
+  return withQuickPass(thorough, runtime.config.judge.triage);
 }
 
 interface JudgedOutcomes {

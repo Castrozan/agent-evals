@@ -43,6 +43,15 @@ export const projectConfigKeys: KeySchema = {
       client: keyRule("cliente", "client"),
       effort: keyRule("esforco", "effort"),
       calibration: keyRule("calibracao", "calibration"),
+      triage: keyRule(
+        "triagem",
+        "triage",
+        objectShape({
+          model: keyRule("modelo", "model"),
+          certainty: keyRule("certeza", "certainty"),
+          keyFile: keyRule("arquivo_da_chave", "key_file"),
+        }),
+      ),
     }),
   ),
   discovery: keyRule(

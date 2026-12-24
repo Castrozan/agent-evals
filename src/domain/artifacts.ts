@@ -17,7 +17,7 @@ export interface CoverageEntry {
 
 export interface CalibrationRecord {
   corpusFingerprint: string;
-  judge: { client: ClientName; model?: string };
+  judge: { client: ClientName; model?: string; triage?: { model: string; certainty: number } };
   items: number;
   accuracy: number;
   balancedAccuracy: number;

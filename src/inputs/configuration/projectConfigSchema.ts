@@ -91,6 +91,10 @@ export const projectConfigSchema = z
         client: clientName.default("claude"),
         effort: nonEmptyText.optional(),
         calibration: nonEmptyText.default("evals/calibracao.yaml"),
+        triage: z
+          .object({ model: nonEmptyText, certainty: z.number().min(0.5).max(1).default(0.95), keyFile: nonEmptyText })
+          .strict()
+          .optional(),
       })
       .strict()
       .default({ client: "claude", calibration: "evals/calibracao.yaml" }),
@@ -181,6 +185,7 @@ export function toProjectConfig(
       model: parsed.judge.model,
       effort: parsed.judge.effort,
       calibrationPath: parsed.judge.calibration,
+      triage: parsed.judge.triage,
     },
     discovery: parsed.discovery,
     validateInstructionFormat: parsed.validateInstructionFormat,

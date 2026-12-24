@@ -73,6 +73,10 @@ session whose hooks or settings react to session variables, list those under `su
 `comando` to run, or with only `junit` globs to read results a CI job already recorded; counts from every matched file
 are summed, and no matched report, a failure or an error fails the card.
 
+`juiz.triagem` (`judge.triage`) is optional. It asks OpenAI's Decisions API first and accepts only a PASS at or above
+`certeza`; every FAIL, every unsure answer and every failed call goes to the full judge. The rubric, request and answer
+are sent to OpenAI. Run `calibrate` after turning it on or changing it, because the baseline profile does not record it.
+
 Sessions that write run inside an OS sandbox: only the staged session is writable, the rest of the machine is read-only,
 and `sudo` cannot escalate. On Linux this needs `bubblewrap`, and Claude also needs `socat`; the Nix package puts both on
 `PATH`. Without them, those cases fail as instrument errors instead of running unconfined.
@@ -82,7 +86,10 @@ projeto: my-agent-tools
 casos: [evals/casos/**/*.yaml]
 modelo_padrao: { claude: haiku, codex: gpt-6.1-sol }
 sujeito: { cliente: claude }
-juiz: { cliente: claude, modelo: opus }
+juiz:
+  cliente: claude
+  modelo: opus
+  triagem: { modelo: gpt-6-luna, certeza: 0.95, arquivo_da_chave: ~/.secrets/openai-api-key }
 execucoes: { unidade: 5, integracao: 3, ponta-a-ponta: 1 }
 limites: { piso_geral: 0.75, piso_critico: 0.85, queda_maxima: 0.05, validade_dias: 30 }
 ```
