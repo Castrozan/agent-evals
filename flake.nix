@@ -12,11 +12,19 @@
         "x86_64-darwin"
         "aarch64-darwin"
       ];
-      forEachSystem = function: nixpkgs.lib.genAttrs supportedSystems (system: function nixpkgs.legacyPackages.${system});
+      forEachSystem =
+        function: nixpkgs.lib.genAttrs supportedSystems (system: function nixpkgs.legacyPackages.${system});
+      promptfooWithoutNode24DatabaseCrash =
+        pkgs:
+        pkgs.promptfoo.override {
+          buildNpmPackage = pkgs.buildNpmPackage.override { nodejs = pkgs.nodejs_22; };
+        };
     in
     {
       packages = forEachSystem (pkgs: rec {
-        agent-evals = pkgs.callPackage ./nix/package.nix { };
+        agent-evals = pkgs.callPackage ./nix/package.nix {
+          promptfoo = promptfooWithoutNode24DatabaseCrash pkgs;
+        };
         default = agent-evals;
       });
 
@@ -24,7 +32,7 @@
         default = pkgs.mkShell {
           packages = [
             pkgs.nodejs_22
-            pkgs.promptfoo
+            (promptfooWithoutNode24DatabaseCrash pkgs)
           ];
         };
       });
