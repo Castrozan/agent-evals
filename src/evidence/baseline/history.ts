@@ -3,29 +3,30 @@ import fs from "node:fs";
 import path from "node:path";
 import type { Baseline } from "../../domain/baseline.js";
 
-function gitOutput(root: string, gitArguments: string[]): string | undefined {
+function gitOutput(directory: string, gitArguments: string[]): string | undefined {
   try {
-    return execFileSync("git", gitArguments, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+    return execFileSync("git", gitArguments, { cwd: directory, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
   } catch {
     return undefined;
   }
 }
 
-function baselineAtCommit(root: string, commit: string, relativePath: string): Baseline | undefined {
-  const content = gitOutput(root, ["show", `${commit}:${relativePath}`]);
-  return content === undefined ? undefined : (JSON.parse(content) as Baseline);
+function contentAtRevision(directory: string, revision: string, fileName: string): string | undefined {
+  return gitOutput(directory, ["show", `${revision}:./${fileName}`]);
 }
 
 export function previousCommittedBaseline(root: string, baselinePath: string): Baseline | undefined {
-  const relativePath = path.relative(root, path.resolve(root, baselinePath)).split(path.sep).join("/");
-  const commits = (gitOutput(root, ["log", "--format=%H", "-n", "2", "--", relativePath]) ?? "")
+  const absolutePath = path.resolve(root, baselinePath);
+  const directory = path.dirname(absolutePath);
+  const fileName = path.basename(absolutePath);
+  const commits = (gitOutput(directory, ["log", "--format=%H", "-n", "2", "--", fileName]) ?? "")
     .split("\n")
     .filter(Boolean);
-  const headContent = gitOutput(root, ["show", `HEAD:${relativePath}`]);
-  const workingContent = fs.existsSync(path.resolve(root, relativePath))
-    ? fs.readFileSync(path.resolve(root, relativePath), "utf8")
-    : undefined;
+  const headContent = contentAtRevision(directory, "HEAD", fileName);
+  const workingContent = fs.existsSync(absolutePath) ? fs.readFileSync(absolutePath, "utf8") : undefined;
   const workingCopyChanged = headContent !== undefined && workingContent !== headContent;
   const previousCommit = workingCopyChanged ? commits[0] : commits[1];
-  return previousCommit === undefined ? undefined : baselineAtCommit(root, previousCommit, relativePath);
+  const previousContent =
+    previousCommit === undefined ? undefined : contentAtRevision(directory, previousCommit, fileName);
+  return previousContent === undefined ? undefined : (JSON.parse(previousContent) as Baseline);
 }

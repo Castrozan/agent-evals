@@ -23,9 +23,9 @@ function git(root: string, ...gitArguments: string[]): void {
   );
 }
 
-function commitBaseline(root: string, recordedAt: string): void {
-  fs.writeFileSync(path.join(root, "evals/baseline.json"), JSON.stringify({ recordedAt }));
-  git(root, "add", "evals/baseline.json");
+function commitBaseline(root: string, recordedAt: string, relativePath = "evals/baseline.json"): void {
+  fs.writeFileSync(path.join(root, relativePath), JSON.stringify({ recordedAt }));
+  git(root, "add", relativePath);
   git(root, "commit", "-m", recordedAt);
 }
 
@@ -39,6 +39,21 @@ describe("previousCommittedBaseline", () => {
     expect(previousCommittedBaseline(root, "evals/baseline.json")?.recordedAt).toBe("primeira");
     fs.writeFileSync(path.join(root, "evals/baseline.json"), JSON.stringify({ recordedAt: "terceira" }));
     expect(previousCommittedBaseline(root, "evals/baseline.json")?.recordedAt).toBe("segunda");
+  });
+
+  it("reads the repository that owns the baseline when it moved into a submodule", () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "historico-"));
+    fs.mkdirSync(path.join(root, "evals"));
+    git(root, "init", "-q");
+    commitBaseline(root, "antes da separação");
+    git(root, "rm", "-q", "evals/baseline.json");
+    git(root, "commit", "-m", "separa os evals");
+    const submodule = path.join(root, "evals");
+    fs.mkdirSync(submodule, { recursive: true });
+    git(submodule, "init", "-q");
+    commitBaseline(submodule, "primeira", "baseline.json");
+    commitBaseline(submodule, "segunda", "baseline.json");
+    expect(previousCommittedBaseline(root, "evals/baseline.json")?.recordedAt).toBe("primeira");
   });
 
   it("returns nothing outside git history", () => {
