@@ -2,6 +2,9 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import type { InstructionCase } from "../../domain/cases.js";
+import { buildSystemPrompt } from "../../measurement/execution/samples/instructionSurface.js";
+import { caseFingerprint } from "../fingerprint/case.js";
 import { loadProjectConfig } from "../configuration/loadProjectConfig.js";
 import { listPendingCases, selectCases } from "./caseSelection.js";
 import { loadCases } from "./loadCases.js";
@@ -28,6 +31,22 @@ afterEach(() => {
 });
 
 describe("loadCases", () => {
+  it("gives session cases the standing rules and measures them again when the rules change", () => {
+    write("rules.md", "never write docstrings");
+    write("evals/config.yaml", "projeto: demo\nsujeito: { instrucoes: [rules.md] }\n");
+    write(
+      "evals/a.yaml",
+      "categoria: regras\ncasos:\n  - { nome: sessao, nivel: integracao, pergunta: oi }\n  - { nome: unidade, pergunta: oi }\n",
+    );
+    const [session, unit] = load() as InstructionCase[];
+    expect(buildSystemPrompt(session!, root)).toBe("never write docstrings");
+    expect(buildSystemPrompt(unit!, root)).toBeUndefined();
+    const before = [caseFingerprint(session!, root), caseFingerprint(unit!, root)];
+    write("rules.md", "write docstrings");
+    expect(caseFingerprint(session!, root)).not.toBe(before[0]);
+    expect(caseFingerprint(unit!, root)).toBe(before[1]);
+  });
+
   it("normalizes Portuguese and English spellings to the same case", () => {
     write(
       "evals/a.yaml",

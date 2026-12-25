@@ -95,6 +95,7 @@ export interface InstructionCase extends CaseBase {
   type: "instruction";
   instruction?: string;
   extraInstructions: string[];
+  standingInstructions?: string[];
   systemPrompt?: string;
   prompt: string;
   model?: string;

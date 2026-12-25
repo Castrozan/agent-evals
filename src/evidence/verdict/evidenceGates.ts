@@ -2,7 +2,7 @@ import picomatch from "picomatch";
 import type { Baseline, VerdictReason } from "../../domain/baseline.js";
 import { callsModel, caseKey, type EvalCase } from "../../domain/cases.js";
 import type { Thresholds } from "../../domain/project.js";
-import { normalizeRelativePath } from "../../inputs/fingerprint/instructionPaths.js";
+import { instructionPatterns, normalizeRelativePath } from "../../inputs/fingerprint/instructionPaths.js";
 import { oldestMeasurement } from "./rateGates.js";
 
 const MILLISECONDS_PER_DAY = 86_400_000;
@@ -11,10 +11,7 @@ function categoriesUsingFile(suiteCases: readonly EvalCase[], file: string): str
   const categories = new Set<string>();
   for (const evalCase of suiteCases) {
     if (!callsModel(evalCase)) continue;
-    const patterns = [
-      ...(evalCase.instruction === undefined ? [] : [evalCase.instruction]),
-      ...evalCase.extraInstructions,
-    ];
+    const patterns = instructionPatterns(evalCase);
     if (patterns.some((pattern) => picomatch.isMatch(file, normalizeRelativePath(pattern), { dot: true }))) {
       categories.add(evalCase.category);
     }

@@ -44,6 +44,9 @@ function parseCaseFile(config: ProjectConfig, candidate: CaseFileCandidate): Eva
     }
     const evalCase = toEvalCase(result.data, category, relativePath);
     if (environmentKind) evalCase.environmentKind = environmentKind;
+    if (evalCase.type === "instruction" && evalCase.level !== "unit" && config.subject.instructions.length > 0) {
+      evalCase.standingInstructions = config.subject.instructions;
+    }
     const violation = findKindRuleViolation(evalCase);
     if (violation) failures.push(`${relativePath}: ${caseKey(evalCase)}: ${violation}`);
     cases.push(evalCase);

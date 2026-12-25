@@ -82,9 +82,10 @@ export const projectConfigSchema = z
         client: clientName.default("claude"),
         environment: environmentVariables.default({}),
         removedEnvironment: z.array(nonEmptyText).default([]),
+        instructions: z.array(nonEmptyText).default([]),
       })
       .strict()
-      .default({ client: "claude", environment: {}, removedEnvironment: [] }),
+      .default({ client: "claude", environment: {}, removedEnvironment: [], instructions: [] }),
     judge: z
       .object({
         model: nonEmptyText.optional(),
@@ -179,6 +180,7 @@ export function toProjectConfig(
       canonicalClient: parsed.subject.client,
       environment: parsed.subject.environment,
       removedEnvironment: parsed.subject.removedEnvironment,
+      instructions: parsed.subject.instructions,
     },
     judge: {
       client: parsed.judge.client,

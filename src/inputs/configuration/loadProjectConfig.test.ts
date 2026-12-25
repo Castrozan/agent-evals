@@ -48,7 +48,7 @@ casos:
   skill: [evals/skills/*.yaml]
 modelo_padrao: {claude: opus}
 esforco_padrao: high
-sujeito: {cliente: codex, ambiente: {HOME: "{sessao}"}, ambiente_removido: [SESSION_MARKER]}
+sujeito: {cliente: codex, ambiente: {HOME: "{sessao}"}, ambiente_removido: [SESSION_MARKER], instrucoes: [rules.md]}
 execucoes: {ponta-a-ponta: 3, unidade: 2}
 limites: {piso_geral: 0.5}
 submodulos: [public-module]
@@ -66,6 +66,7 @@ variantes:
       canonicalClient: "codex",
       environment: { HOME: "{sessao}" },
       removedEnvironment: ["SESSION_MARKER"],
+      instructions: ["rules.md"],
     });
     expect(portuguese.repetitionsByLevel).toEqual({ unit: 2, integration: 1, "end-to-end": 3 });
     expect(portuguese.thresholds.overallFloor).toBe(0.5);
@@ -78,7 +79,7 @@ project: demo
 cases: {package: evals/pkg/*.yaml, skill: [evals/skills/*.yaml]}
 default_model: {claude: opus}
 default_effort: high
-subject: {client: codex, environment: {HOME: "{sessao}"}, removed_environment: [SESSION_MARKER]}
+subject: {client: codex, environment: {HOME: "{sessao}"}, removed_environment: [SESSION_MARKER], instructions: [rules.md]}
 repetitions: {end-to-end: 3, unit: 2}
 thresholds: {overall_floor: 0.5}
 submodules: [public-module]

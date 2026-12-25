@@ -20,16 +20,18 @@ export function withoutInstructionSurface(evalCase: InstructionCase): Instructio
   return { ...evalCase, instruction: undefined, extraInstructions: [], systemPrompt: undefined };
 }
 
-export function buildUnitSystemPrompt(evalCase: InstructionCase, sourceRoot: string): string | undefined {
-  const patterns = [
-    ...(evalCase.instruction === undefined ? [] : [evalCase.instruction]),
-    ...evalCase.extraInstructions,
-  ];
+function joinInstructionText(patterns: string[], systemPrompt: string | undefined, sourceRoot: string) {
   const bodies = expandPatterns(sourceRoot, patterns).map((file) =>
     stripFrontmatter(readFileSync(path.join(sourceRoot, file), "utf8")),
   );
-  const parts = [...bodies, ...(evalCase.systemPrompt === undefined ? [] : [evalCase.systemPrompt])].filter(
-    (part) => part !== "",
-  );
+  const parts = [...bodies, systemPrompt ?? ""].filter((part) => part !== "");
   return parts.length === 0 ? undefined : parts.join("\n\n");
+}
+
+export function buildSystemPrompt(evalCase: InstructionCase, sourceRoot: string): string | undefined {
+  const patterns =
+    evalCase.level === "unit"
+      ? [...(evalCase.instruction === undefined ? [] : [evalCase.instruction]), ...evalCase.extraInstructions]
+      : (evalCase.standingInstructions ?? []);
+  return joinInstructionText(patterns, evalCase.systemPrompt, sourceRoot);
 }

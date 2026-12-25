@@ -33,6 +33,7 @@ export const projectConfigKeys: KeySchema = {
       client: keyRule("cliente", "client"),
       environment: keyRule("ambiente", "environment"),
       removedEnvironment: keyRule("ambiente_removido", "removed_environment"),
+      instructions: keyRule("instrucoes", "instructions"),
     }),
   ),
   judge: keyRule(

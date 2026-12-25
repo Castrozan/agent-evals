@@ -93,7 +93,7 @@ describe("plugin staging", () => {
       stage(buildRequest(source, { client: "opencode", evalCase: buildCase({ environment }) })),
     ).rejects.toThrow(/plugins/);
     const config = buildConfig({
-      subject: { canonicalClient: "claude", environment: { A: "1" }, removedEnvironment: [] },
+      subject: { canonicalClient: "claude", environment: { A: "1" }, removedEnvironment: [], instructions: [] },
     });
     await expect(stage(buildRequest(source, { client: "opencode", config }))).rejects.toThrow(/ambiente do sujeito/);
   });

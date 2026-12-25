@@ -69,6 +69,9 @@ Subject and judge sessions inherit your shell's environment except `CLAUDECODE`.
 session whose hooks or settings react to session variables, list those under `sujeito.ambiente_removido`
 (`subject.removed_environment`). Otherwise the subject behaves like your interactive session instead of a fresh one.
 
+`sujeito.instrucoes` (`subject.instructions`) lists rule files every session case receives, such as your global
+`CLAUDE.md`. Unit cases get only the instructions they name.
+
 `testes` puts the repository's ordinary test suite on the same page. Declare `suite_de_testes` (`test_suite`) with a
 `comando` to run, or with only `junit` globs to read results a CI job already recorded; counts from every matched file
 are summed, and no matched report, a failure or an error fails the card.

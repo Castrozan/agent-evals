@@ -19,7 +19,11 @@ export function expandPatterns(root: string, patterns: readonly string[]): strin
 
 export function instructionPatterns(evalCase: EvalCase): string[] {
   if (evalCase.type !== "instruction") return [];
-  return [...(evalCase.instruction === undefined ? [] : [evalCase.instruction]), ...evalCase.extraInstructions];
+  return [
+    ...(evalCase.instruction === undefined ? [] : [evalCase.instruction]),
+    ...evalCase.extraInstructions,
+    ...(evalCase.standingInstructions ?? []),
+  ];
 }
 
 export function instructionFilesOf(evalCase: EvalCase, root: string): string[] {

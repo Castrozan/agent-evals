@@ -9,7 +9,7 @@ import type { AssertionOutcome, InstrumentFailure, SampleResult, SessionTranscri
 import { createGrader, type Grader } from "../../judge/grade.js";
 import { withQuickPass } from "../../judge/quickPass.js";
 import { judgeOnCommand } from "../../judge/judgeOnCommand.js";
-import { buildUnitSystemPrompt } from "./instructionSurface.js";
+import { buildSystemPrompt } from "./instructionSurface.js";
 import {
   instrumentFailureSample,
   SOURCE_ROOT_VARIABLE,
@@ -44,7 +44,7 @@ export function buildInvocation(
     client: subject.client,
     model: subject.model,
     effort: subject.effort,
-    systemPrompt: unit ? buildUnitSystemPrompt(evalCase, runtime.sourceRoot) : evalCase.systemPrompt,
+    systemPrompt: buildSystemPrompt(evalCase, runtime.sourceRoot),
     prompt: evalCase.prompt,
     workingDirectory: staged.sessionDirectory,
     sessionRoot: staged.root,
