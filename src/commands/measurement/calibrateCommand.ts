@@ -6,6 +6,7 @@ import {
   writeCalibrationRecord,
 } from "../../measurement/calibration/index.js";
 import { createGrader, readCalibrationCorpus, runCalibration, withQuickPass } from "../../measurement/judge/index.js";
+import { judgeTriageIdentity } from "../../measurement/profile/index.js";
 import { createSubjectClient } from "../../measurement/subjects/index.js";
 import { loadProjectContext } from "../projectContext.js";
 
@@ -27,7 +28,7 @@ export function registerCalibrateCommand(program: Command): void {
       const judge = {
         client: config.judge.client,
         model: config.judge.model,
-        triage: config.judge.triage && { model: config.judge.triage.model, certainty: config.judge.triage.certainty },
+        triage: judgeTriageIdentity(config),
       };
       const { triage } = config.judge;
       const grader = withQuickPass(

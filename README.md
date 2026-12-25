@@ -75,7 +75,8 @@ are summed, and no matched report, a failure or an error fails the card.
 
 `juiz.triagem` (`judge.triage`) is optional. It asks OpenAI's Decisions API first and accepts only a PASS at or above
 `certeza`; every FAIL, every unsure answer and every failed call goes to the full judge. The rubric, request and answer
-are sent to OpenAI. Run `calibrate` after turning it on or changing it, because the baseline profile does not record it.
+are sent to OpenAI. The model and `certeza` are part of the baseline profile: after turning it on or changing them, run
+`calibrate` and record a new baseline.
 
 Sessions that write run inside an OS sandbox: only the staged session is writable, the rest of the machine is read-only,
 and `sudo` cannot escalate. On Linux this needs `bubblewrap`, and Claude also needs `socat`; the Nix package puts both on

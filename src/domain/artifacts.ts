@@ -1,4 +1,4 @@
-import type { ClientName } from "./clients.js";
+import type { ClientName, JudgeTriageIdentity } from "./clients.js";
 
 export type ArtifactKind = "instruction" | "cli" | "mcp";
 
@@ -17,7 +17,7 @@ export interface CoverageEntry {
 
 export interface CalibrationRecord {
   corpusFingerprint: string;
-  judge: { client: ClientName; model?: string; triage?: { model: string; certainty: number } };
+  judge: { client: ClientName; model?: string; triage?: JudgeTriageIdentity };
   items: number;
   accuracy: number;
   balancedAccuracy: number;

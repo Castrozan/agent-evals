@@ -1,9 +1,14 @@
-import type { ClientName, ExecutionProfile } from "../../domain/clients.js";
+import type { ClientName, ExecutionProfile, JudgeTriageIdentity } from "../../domain/clients.js";
 import type { ProjectConfig } from "../../domain/project.js";
 import { canonicalJson, sha256Hex } from "../../inputs/fingerprint/canonical.js";
 import { resolveSubjectEffort, resolveSubjectModel } from "./resolve.js";
 
 const PROFILE_ID_LENGTH = 12;
+
+export function judgeTriageIdentity(config: ProjectConfig): JudgeTriageIdentity | undefined {
+  const { triage } = config.judge;
+  return triage && { model: triage.model, certainty: triage.certainty };
+}
 
 export function buildExecutionProfile(
   config: ProjectConfig,
@@ -18,7 +23,12 @@ export function buildExecutionProfile(
       model: resolveSubjectModel(config, client, overrides),
       effort: resolveSubjectEffort(config, client, overrides),
     },
-    judge: { client: config.judge.client, model: config.judge.model, effort: config.judge.effort },
+    judge: {
+      client: config.judge.client,
+      model: config.judge.model,
+      effort: config.judge.effort,
+      triage: judgeTriageIdentity(config),
+    },
   };
 }
 

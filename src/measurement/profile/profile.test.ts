@@ -56,6 +56,15 @@ describe("execution profile", () => {
     expect(profileId(buildExecutionProfile(config, "claude", undefined, "high"))).not.toBe(profileId(profile));
   });
 
+  it("tells a judge with the fast first look from one without it", () => {
+    const triage = { model: "fast", certainty: 0.95, keyFile: "~/key" };
+    const triaged = makeConfig({ judge: { ...config.judge, triage } });
+    const moved = makeConfig({ judge: { ...config.judge, triage: { ...triage, keyFile: "~/other" } } });
+    const id = (measured: typeof config) => profileId(buildExecutionProfile(measured, "claude"));
+    expect(id(triaged)).not.toBe(id(config));
+    expect(id(moved)).toBe(id(triaged));
+  });
+
   it("recognizes the canonical profile only", () => {
     expect(isCanonicalProfile(config, buildExecutionProfile(config, "claude"))).toBe(true);
     expect(isCanonicalProfile(config, buildExecutionProfile(config, "claude", "other"))).toBe(false);
