@@ -92,7 +92,7 @@ export const projectConfigSchema = z
         effort: nonEmptyText.optional(),
         calibration: nonEmptyText.default("evals/calibracao.yaml"),
         triage: z
-          .object({ model: nonEmptyText, certainty: z.number().min(0.5).max(1).default(0.95), keyFile: nonEmptyText })
+          .object({ model: nonEmptyText, certainty: z.number().min(0.5).max(1).default(0.9), keyFile: nonEmptyText })
           .strict()
           .optional(),
       })

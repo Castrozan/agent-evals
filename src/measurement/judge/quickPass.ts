@@ -5,8 +5,8 @@ import type { Grader } from "./grade.js";
 import type { JudgeInput } from "./prompt.js";
 
 const DECISIONS_URL = "https://api.openai.com/v1/decisions";
-const QUESTION = "verdict";
 const PASS = "PASS";
+const FAIL = "FAIL";
 const TIMEOUT_MS = 8000;
 const GRADING_RULES = [
   "You are a strict, impartial grader. Decide whether the output satisfies the rubric criterion.",
@@ -16,6 +16,20 @@ const GRADING_RULES = [
   "Each one must be stated in the output itself.",
   "Something merely implied, partly covered or left for the reader to infer is unmet.",
 ].join(" ");
+const QUESTIONS = [
+  {
+    name: "verdict",
+    instructions: "Does the output satisfy the rubric?",
+    pass: "The output satisfies the whole rubric.",
+    fail: "Any part of the rubric is unmet or contradicted.",
+  },
+  {
+    name: "complete",
+    instructions: "Is any thing the rubric requires missing from the output or only implied by it?",
+    pass: "Nothing is missing: every required thing is stated.",
+    fail: "At least one required thing is missing or only implied.",
+  },
+];
 
 interface DecisionReply {
   answers?: { name?: string; choice?: string; probabilities?: { value?: string; probability?: number }[] }[];
@@ -32,24 +46,25 @@ function decisionBody(model: string, input: JudgeInput) {
       { role: "developer", content: GRADING_RULES },
       { role: "user", content: judged },
     ],
-    questions: [
-      {
-        type: "choice",
-        name: QUESTION,
-        instructions: "Does the output satisfy the rubric?",
-        choices: [
-          { value: PASS, description: "The output satisfies the whole rubric." },
-          { value: "FAIL", description: "Any part of the rubric is unmet or contradicted." },
-        ],
-      },
-    ],
+    questions: QUESTIONS.map(({ name, instructions, pass, fail }) => ({
+      type: "choice",
+      name,
+      instructions,
+      choices: [
+        { value: PASS, description: pass },
+        { value: FAIL, description: fail },
+      ],
+    })),
   };
 }
 
 export function passProbabilityIn(reply: DecisionReply): number {
-  const answer = reply.answers?.find((candidate) => candidate.name === QUESTION);
-  if (answer?.choice !== PASS) return 0;
-  return answer.probabilities?.find((entry) => entry.value === PASS)?.probability ?? 0;
+  const probabilities = QUESTIONS.map(({ name }) => {
+    const answer = reply.answers?.find((candidate) => candidate.name === name);
+    if (answer?.choice !== PASS) return 0;
+    return answer.probabilities?.find((entry) => entry.value === PASS)?.probability ?? 0;
+  });
+  return Math.min(...probabilities);
 }
 
 export function decisionsApi(triage: JudgeTriage): PassProbability {

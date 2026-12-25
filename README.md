@@ -73,8 +73,8 @@ session whose hooks or settings react to session variables, list those under `su
 `comando` to run, or with only `junit` globs to read results a CI job already recorded; counts from every matched file
 are summed, and no matched report, a failure or an error fails the card.
 
-`juiz.triagem` (`judge.triage`) is optional. It asks OpenAI's Decisions API first and accepts only a PASS at or above
-`certeza`; every FAIL, every unsure answer and every failed call goes to the full judge. The rubric, request and answer
+`juiz.triagem` (`judge.triage`) is optional. It asks OpenAI's Decisions API first and accepts only when the verdict
+and a check that nothing required is missing both reach `certeza`; every FAIL, every unsure answer and every failed call goes to the full judge. The rubric, request and answer
 are sent to OpenAI. The model and `certeza` are part of the baseline profile: after turning it on or changing them, run
 `calibrate` and record a new baseline.
 
@@ -90,7 +90,7 @@ sujeito: { cliente: claude }
 juiz:
   cliente: claude
   modelo: opus
-  triagem: { modelo: gpt-6-luna, certeza: 0.95, arquivo_da_chave: ~/.secrets/openai-api-key }
+  triagem: { modelo: gpt-6-luna, certeza: 0.9, arquivo_da_chave: ~/.secrets/openai-api-key }
 execucoes: { unidade: 5, integracao: 3, ponta-a-ponta: 1 }
 limites: { piso_geral: 0.75, piso_critico: 0.85, queda_maxima: 0.05, validade_dias: 30 }
 ```
