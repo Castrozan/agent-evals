@@ -126,7 +126,7 @@ jobs:
 
 ```sh
 nix develop
-npm ci --ignore-scripts && npm test && npm run build
+npm ci --ignore-scripts && npm run build
 ```
 
 ## License

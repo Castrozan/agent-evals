@@ -25,7 +25,7 @@ buildNpmPackage {
     ];
   };
 
-  npmDepsHash = "sha256-aGGRH3STBZpNqy4EkTJhkmOQ8pKnpSjJpbAehSIwxbw=";
+  npmDepsHash = "sha256-Tvtx7QBUNgacPmR7m1XlGTrsj4IU1r5YO/Bt6QvXNL8=";
   npmFlags = [ "--ignore-scripts" ];
 
   nativeBuildInputs = [ makeWrapper ] ++ lib.optionals stdenv.isLinux [ autoPatchelfHook ];
