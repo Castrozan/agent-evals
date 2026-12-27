@@ -7,9 +7,7 @@ export function readPackageVersion(): string {
   return (JSON.parse(readFileSync(packagePath, "utf8")) as { version: string }).version;
 }
 
-export function buildInstrumentVersions(
-  sdks: Record<string, string>,
-): InstrumentVersions {
+export function buildInstrumentVersions(sdks: Record<string, string>): InstrumentVersions {
   return {
     agentEvals: readPackageVersion(),
     measurementContract: MEASUREMENT_CONTRACT,
