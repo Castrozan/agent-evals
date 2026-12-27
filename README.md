@@ -12,7 +12,7 @@ much of the repository covered.
 nix run github:Castrozan/agent-evals -- --help
 ```
 
-The Nix package bundles Node 22, promptfoo and the Claude, Codex and OpenCode SDKs. Each client runs on the account
+The Nix package bundles Node 22 and the Claude, Codex and OpenCode SDKs. Each client runs on the account
 already signed in on your machine; agent-evals never takes an API key.
 
 ## Usage

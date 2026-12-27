@@ -91,7 +91,6 @@ export function renderHeaderCard(document: ReportDocument): string {
   const versions = [
     `agent-evals ${header.instrument.agentEvals}`,
     `contrato ${header.instrument.measurementContract}`,
-    header.instrument.promptfoo ? `promptfoo ${header.instrument.promptfoo}` : "",
     ...Object.entries(header.instrument.sdks).map(([name, version]) => `${name} ${version}`),
   ].filter(Boolean);
   const identity = [

@@ -5,7 +5,7 @@ import type { Command } from "commander";
 import { isClientName, type ClientName } from "../../domain/clients.js";
 import { callsModel } from "../../domain/cases.js";
 import type { RunRecord } from "../../domain/results.js";
-import { createPromptfooExecutor, executeRun, renderPlan } from "../../measurement/execution/index.js";
+import { executeRun, renderPlan } from "../../measurement/execution/index.js";
 import { detectLeakedSkills, prepareWorkingTree } from "../../measurement/isolation/index.js";
 import { buildExecutionProfile, profileId } from "../../measurement/profile/index.js";
 import { createRuntimeServices } from "../../measurement/runtime/services.js";
@@ -107,9 +107,6 @@ export async function performRun(context: ProjectContext, options: RunOptions): 
       profile,
       clients: services.clients,
       stager: services.stager,
-      executor: createPromptfooExecutor({
-        compositionModuleUrl: new URL("../../measurement/runtime/services.js", import.meta.url).href,
-      }),
       workingTreeDirectory: workingTree.directory,
       selection,
       variant,

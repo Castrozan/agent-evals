@@ -8,13 +8,11 @@ export function readPackageVersion(): string {
 }
 
 export function buildInstrumentVersions(
-  promptfooVersion: string | undefined,
   sdks: Record<string, string>,
 ): InstrumentVersions {
   return {
     agentEvals: readPackageVersion(),
     measurementContract: MEASUREMENT_CONTRACT,
-    promptfoo: promptfooVersion,
     sdks,
   };
 }

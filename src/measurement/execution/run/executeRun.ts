@@ -8,6 +8,7 @@ import { caseFingerprint, instructionFingerprints } from "../../../inputs/finger
 import { profileId } from "../../profile/index.js";
 import { assessRunValidity } from "../../../evidence/verdict/runValidity.js";
 import { runCliSample } from "../samples/cliSample.js";
+import { runInstructionSample } from "../samples/instructionSample.js";
 import { hasInstructionSurface, withoutInstructionSurface } from "../samples/instructionSurface.js";
 import { buildInstrumentVersions } from "./instrumentVersions.js";
 import {
@@ -19,7 +20,6 @@ import {
   type JournalEntry,
 } from "./journal.js";
 import { runMcpSample } from "../samples/mcpSample.js";
-import type { ModelCaseExecutor, ModelSampleRequest } from "./modelCaseExecutor.js";
 import { comparePairedControl } from "./pairedControl.js";
 import { planRun, type RunPlan } from "./plan.js";
 import { repetitionsFor } from "./repetitions.js";
@@ -27,13 +27,18 @@ import { runWithConcurrency } from "./workerPool.js";
 import { appendRunRecord, createRunDirectory, stateRunsDirectory } from "./runRecordFiles.js";
 import type { SubjectClientFactory } from "../samples/sampleRuntime.js";
 
+interface ModelSampleRequest {
+  evalCase: InstructionCase;
+  repetition: number;
+  control: boolean;
+}
+
 export interface ExecuteRunOptions {
   config: ProjectConfig;
   cases: readonly EvalCase[];
   profile: ExecutionProfile;
   clients: SubjectClientFactory;
   stager: SessionStager;
-  executor: ModelCaseExecutor;
   workingTreeDirectory: string;
   selection: RunSelection;
   variant?: string;
@@ -133,7 +138,10 @@ export async function executeRun(options: ExecuteRunOptions): Promise<ExecutionO
     options.write(`${caseKey(evalCase)}: ${sample.passed ? "passou" : "falhou"}`);
     return sample;
   });
-  if (requests.length > 0) await options.executor.execute(settings, requests, { concurrency, onSample: record });
+  const runtime = { ...settings, clients: options.clients, stager: options.stager };
+  await runWithConcurrency(requests, concurrency, async (request) => {
+    record(request, await runInstructionSample(request.evalCase, request.repetition, runtime));
+  });
   const results: CaseRunResult[] = cases.map((evalCase) => {
     const key = caseKey(evalCase);
     const samples =
@@ -170,7 +178,7 @@ export async function executeRun(options: ExecuteRunOptions): Promise<ExecutionO
     variant: options.variant,
     revision: options.revision,
     commit: options.commit,
-    instrument: buildInstrumentVersions(await options.executor.version(), sdks),
+    instrument: buildInstrumentVersions(sdks),
     selection: options.selection,
     overlaidPaths: options.overlaidPaths ?? 0,
     leakedSkills: [],

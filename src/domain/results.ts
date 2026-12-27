@@ -65,7 +65,6 @@ export interface CaseRunResult {
 export interface InstrumentVersions {
   agentEvals: string;
   measurementContract: number;
-  promptfoo?: string;
   sdks: Record<string, string>;
 }
 

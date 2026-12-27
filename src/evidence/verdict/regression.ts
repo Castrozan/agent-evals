@@ -13,9 +13,6 @@ export function incompatibleInstruments(current: Baseline, previous: Baseline): 
   if (current.measurementContract !== previous.measurementContract) {
     return `contrato de medição diferente (${previous.measurementContract} para ${current.measurementContract})`;
   }
-  if (releaseLine(current.instrument?.promptfoo) !== releaseLine(previous.instrument?.promptfoo)) {
-    return "linha de versão do promptfoo diferente";
-  }
   const sdkNames = new Set([
     ...Object.keys(current.instrument?.sdks ?? {}),
     ...Object.keys(previous.instrument?.sdks ?? {}),
