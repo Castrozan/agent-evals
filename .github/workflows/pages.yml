@@ -34,8 +34,8 @@ jobs:
         id: publish
         working-directory: ${{ inputs.working-directory }}
         run: |
-          nix run "github:Castrozan/agent-evals/${{ inputs.version }}" -- paginas
-          echo "directory=$(nix run "github:Castrozan/agent-evals/${{ inputs.version }}" -- paginas --diretorio)" >> "$GITHUB_OUTPUT"
+          nix run "github:Castrozan/agent-evals/${{ inputs.version }}#agent-evals-without-model-clients" -- paginas
+          echo "directory=$(nix run "github:Castrozan/agent-evals/${{ inputs.version }}#agent-evals-without-model-clients" -- paginas --diretorio)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ${{ inputs.working-directory }}/${{ steps.publish.outputs.directory }}

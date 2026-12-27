@@ -14,27 +14,16 @@
       ];
       forEachSystem =
         function: nixpkgs.lib.genAttrs supportedSystems (system: function nixpkgs.legacyPackages.${system});
-      promptfooWithoutNode24DatabaseCrash =
-        pkgs:
-        pkgs.promptfoo.override {
-          buildNpmPackage = pkgs.buildNpmPackage.override { nodejs = pkgs.nodejs_22; };
-        };
     in
     {
       packages = forEachSystem (pkgs: rec {
-        agent-evals = pkgs.callPackage ./nix/package.nix {
-          promptfoo = promptfooWithoutNode24DatabaseCrash pkgs;
-        };
+        agent-evals = pkgs.callPackage ./nix/package.nix { };
+        agent-evals-without-model-clients = agent-evals.override { withModelClients = false; };
         default = agent-evals;
       });
 
       devShells = forEachSystem (pkgs: {
-        default = pkgs.mkShell {
-          packages = [
-            pkgs.nodejs_22
-            (promptfooWithoutNode24DatabaseCrash pkgs)
-          ];
-        };
+        default = pkgs.mkShell { packages = [ pkgs.nodejs_22 ]; };
       });
     };
 }

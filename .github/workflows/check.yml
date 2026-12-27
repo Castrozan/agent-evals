@@ -26,4 +26,4 @@ jobs:
       - uses: cachix/install-nix-action@13d8dd58da0234aa297dedd986986ccb8e7f3e24
       - name: agent-evals check
         working-directory: ${{ inputs.working-directory }}
-        run: nix run "github:Castrozan/agent-evals/${{ inputs.version }}" -- check
+        run: nix run "github:Castrozan/agent-evals/${{ inputs.version }}#agent-evals-without-model-clients" -- check
